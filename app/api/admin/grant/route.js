@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 
 import { isAdmin } from '@util/lib/admin'
-import { sendAccessLink } from '@util/lib/access-link'
+//import { sendAccessLink } from '@util/lib/access-link'
 import { recordPurchase } from '@util/lib/entitlements'
 import { getRequest, updateRequest } from '@util/lib/requests'
 import { getSiteUrl } from '@util/lib/site-url'
@@ -45,10 +45,10 @@ export async function POST(request) {
 
   let delivery = { sent: false }
   if (body?.sendLink !== false) {
-    delivery = await sendAccessLink({ email, siteUrl: getSiteUrl(request) }).catch((error) => {
-      console.error('[admin] could not send the access link', error)
-      return { sent: false, error: 'Purchase recorded, but the email could not be sent. Check your Supabase SMTP settings.' }
-    })
+    // delivery = await sendAccessLink({ email, siteUrl: getSiteUrl(request) }).catch((error) => {
+    //   console.error('[admin] could not send the access link', error)
+    //   return { sent: false, error: 'Purchase recorded, but the email could not be sent. Check your Supabase SMTP settings.' }
+    // })
   }
 
   if (record) await updateRequest(record.id, { status: 'done', grantedAt: new Date().toISOString() })

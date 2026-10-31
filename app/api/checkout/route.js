@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server'
 
-import { isTier } from '@lib/licenses'
-import { PaymentError } from '@lib/payments/errors'
-import { getProvider } from '@lib/payments'
-import { getSiteUrl } from '@lib/site-url'
-import { getPack } from '@lib/packs'
-import { getTemplateServer } from '@lib/templates-data'
-import { PAYMENTS_LIVE } from '@lib/payments-status'
+import { isTier } from '@util/lib/licenses'
+import { PaymentError } from '@util/lib/payments/errors'
+import { getProvider } from '@util/lib/payments'
+import { getSiteUrl } from '@util/lib/site-url'
+import { getPack } from '@util/lib/packs'
+import { getTemplateServer } from '@util/lib/templates-data'
+import { PAYMENTS_LIVE } from '@util/lib/payments-status'
 
 export const runtime = 'nodejs'
 
