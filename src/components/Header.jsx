@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation'
 
 import BrandLogo from '@component/BrandLogo'
 import Container from '@component/Container'
-import GithubSocial from '@component/GithubSocial'
 import HeaderMenu from '@component/HeaderMenu'
 import HeaderMenuLinks from '@component/HeaderMenuLinks'
 import HeaderSearch from '@component/HeaderSearch'
@@ -52,7 +51,7 @@ export default function Header() {
         <div className="flex flex-1 items-center justify-end gap-2 sm:gap-3">
           <HeaderSearch className="max-w-xs" tone={overlay ? 'glass' : 'light'} placeholder="Search" enableShortcut />
 
-          <GithubSocial tone={tone} />
+
 
           <HeaderMenu showMenu={showMenu} handleSetShowMenu={setShowMenu} menuLinks={menuLinks} tone={tone} />
         </div>

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 
-import { sendAccessLink } from '@util/lib/access-link'
+//import { sendAccessLink } from '@util/lib/access-link'
 import { recordPurchase } from '@util/lib/entitlements'
 import { getPack } from '@util/lib/packs'
 import { getProvider } from '@util/lib/payments'
@@ -55,9 +55,9 @@ async function fulfil(event, request, provider) {
 
   // Test purchases (from /test-purchase) skip the email and hand the link back instead
   const test = event.test === true && process.env.ENABLE_TEST_PURCHASES === '1'
-  const result = await sendAccessLink({ email: event.email, siteUrl: getSiteUrl(request), test })
-  if (test && result.link) await store.set(`testlink:${event.orderId}`, result.link, 600)
-  return result
+  // const result = await sendAccessLink({ email: event.email, siteUrl: getSiteUrl(request), test })
+  // if (test && result.link) await store.set(`testlink:${event.orderId}`, result.link, 600)
+  // return result
 }
 
 export async function POST(request, { params }) {
