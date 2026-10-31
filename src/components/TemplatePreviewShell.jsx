@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import Link from 'next/link'
 
-import { formatPrice } from '@util/lib/format'
+import { formatPrice } from '../utils/lib/format'
 import { TIERS, availableTiers } from '../utils/lib/licenses'
 import { useCheckout } from '../utils/lib/use-checkout'
 
@@ -37,7 +37,7 @@ export default function TemplatePreviewShell({ template }) {
   const [slow, setSlow] = useState(false)
 
   const frame = useRef(null)
-  const { start, error, loading } = useCheckout(template.slug)
+  const { start, error, loading } = useCheckout(template.slug, { title: template.title, priceFor: (value) => formatPrice(template.price[value], template.currency) })
 
   // The demo site listens for this message (the publish script injects the listener)
   const sendTheme = useCallback(

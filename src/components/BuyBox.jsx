@@ -17,7 +17,7 @@ const Check = () => (
 export default function BuyBox({ template }) {
   const tiers = availableTiers(template)
   const [tier, setTier] = useState(tiers[0])
-  const { start, error, loading } = useCheckout(template.slug)
+  const { start, error, loading } = useCheckout(template.slug, { title: template.title, priceFor: (value) => formatPrice(template.price[value], template.currency) })
 
   return (
     <aside aria-label="Purchase" className="rounded-2xl bg-white p-5 ring-1 ring-neutral-950/10">
@@ -55,7 +55,7 @@ export default function BuyBox({ template }) {
         disabled={loading}
         className="sc-focus mt-4 inline-flex h-11 w-full items-center justify-center rounded-xl bg-neutral-950 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-wait disabled:opacity-70"
       >
-        {loading ? 'Opening checkout...' : `Buy ${TIERS[tier].label} · ${formatPrice(template.price[tier], template.currency)}`}
+        {`Buy ${TIERS[tier].label} · ${formatPrice(template.price[tier], template.currency)}`}
       </button>
 
       <p role="alert" className="mt-2 min-h-5 text-sm text-red-600">
@@ -84,7 +84,7 @@ export default function BuyBox({ template }) {
       ) : null}
 
       <p className="mt-5 text-xs leading-relaxed text-neutral-500">
-        Paid securely at checkout. We email your download link as soon as the payment clears.{' '}
+        Online payment is being fixed, so for now you buy by email: press Buy and the message is filled in for you. We unlock your download as soon as payment is confirmed.{' '}
         <Link href="/legal/license" className="underline underline-offset-2 hover:text-neutral-800">
           License
         </Link>

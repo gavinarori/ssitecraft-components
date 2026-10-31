@@ -1,17 +1,21 @@
 import { NextResponse } from 'next/server'
 
-import { isTier } from '@util/lib/licenses'
-import { PaymentError } from '@util/lib/payments/errors'
-import { getProvider } from '@util/lib/payments'
-import { getSiteUrl } from '@util/lib/site-url'
-import { getPack } from '@util/lib/packs'
-import { getTemplateServer } from '@util/lib/templates-data'
+import { isTier } from '@lib/licenses'
+import { PaymentError } from '@lib/payments/errors'
+import { getProvider } from '@lib/payments'
+import { getSiteUrl } from '@lib/site-url'
+import { getPack } from '@lib/packs'
+import { getTemplateServer } from '@lib/templates-data'
+import { PAYMENTS_LIVE } from '@lib/payments-status'
 
 export const runtime = 'nodejs'
 
 const fail = (error, status) => NextResponse.json({ error }, { status, headers: { 'Cache-Control': 'no-store' } })
 
 export async function POST(request) {
+  // Online payment is paused: buyers email us instead (see PurchaseDialog)
+  if (!PAYMENTS_LIVE) return fail('Online payment is under maintenance. Please email us to buy.', 503)
+
   const body = await request.json().catch(() => null)
   const slug = body?.slug
   const tier = body?.tier

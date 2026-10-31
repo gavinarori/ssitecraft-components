@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { openPurchase } from '../utils/lib/purchase'
 import RestoreForm from '@component/RestoreForm'
 
 /**
@@ -9,26 +10,15 @@ import RestoreForm from '@component/RestoreForm'
  * single = { id, price } ; pack = { id, title, price, count }
  */
 export default function UnlockPanel({ pack, single = null, compact = false }) {
-  const [loading, setLoading] = useState('') // '' | 'single' | 'pack'
-  const [error, setError] = useState('')
+  const loading = ''
   const [showRestore, setShowRestore] = useState(false)
 
-  async function buy(which) {
-    setLoading(which)
-    setError('')
-    try {
-      const response = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(which === 'single' ? { pack: pack.id, component: single.id } : { pack: pack.id }),
-      })
-      const data = await response.json().catch(() => ({}))
-      if (!response.ok || !data.url) throw new Error(data.error || 'Checkout is unavailable right now.')
-      window.location.assign(data.url)
-    } catch (caught) {
-      setError(caught.message)
-      setLoading('')
-    }
+  function buy(which) {
+    openPurchase(
+      which === 'single'
+        ? { kind: 'component', pack: pack.id, component: single.id, title: `${pack.title}, component ${single.id}`, priceLabel: `$${single.price}` }
+        : { kind: 'pack', pack: pack.id, title: `${pack.title}, all ${pack.count} components`, priceLabel: `$${pack.price}` }
+    )
   }
 
   const dark = 'sc-focus inline-flex h-11 items-center rounded-xl bg-neutral-950 px-5 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-60'
@@ -62,7 +52,6 @@ export default function UnlockPanel({ pack, single = null, compact = false }) {
           Already bought?
         </button>
       </div>
-      {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
       {showRestore && <RestoreForm />}
     </div>
   )
