@@ -8,6 +8,11 @@ import { formatPrice } from '../utils/lib/format'
 import { TIERS, availableTiers } from '../utils/lib/licenses'
 import { useCheckout } from '../utils/lib/use-checkout'
 
+import CompareDock from '@component/CompareDock'
+import CompareToggle from '@component/CompareToggle'
+
+import '@style/atelier.css'
+
 const DEVICES = [
   { id: 'desktop', label: 'Desktop', width: '100%', icon: 'M3 5.5A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 14.5v-9ZM8 20h8M12 16v4' },
   { id: 'tablet', label: 'Tablet', width: '820px', icon: 'M6.5 3h11A1.5 1.5 0 0 1 19 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3ZM11 18h2' },
@@ -35,6 +40,10 @@ export default function TemplatePreviewShell({ template }) {
   const [tier, setTier] = useState(tiers[0])
   const [loaded, setLoaded] = useState(false)
   const [slow, setSlow] = useState(false)
+  // The iframe is only mounted after hydration. Server-rendered, it can finish loading before React
+  // attaches onLoad, and the "Loading the live demo" cover would then never go away.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
 
   const frame = useRef(null)
   const { start, error, loading } = useCheckout(template.slug, { title: template.title, priceFor: (value) => formatPrice(template.price[value], template.currency) })
@@ -148,6 +157,7 @@ export default function TemplatePreviewShell({ template }) {
         </div>
 
         <div className="hidden items-center gap-2 md:flex">
+          <CompareToggle template={template} className="!h-9" />
           {tierSelect}
           {buyButton}
         </div>
@@ -155,6 +165,7 @@ export default function TemplatePreviewShell({ template }) {
 
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <div className="mx-auto h-full transition-[width] duration-300 ease-out" style={{ width, maxWidth: '100%' }}>
+          {mounted && (
           <iframe
             ref={frame}
             key={src}
@@ -168,6 +179,7 @@ export default function TemplatePreviewShell({ template }) {
             }}
             className={`size-full bg-white ${device === 'desktop' ? '' : 'shadow-[0_0_0_1px_rgb(10_10_10/0.1),0_20px_50px_-12px_rgb(10_10_10/0.25)]'}`}
           />
+          )}
         </div>
 
         {!loaded && (
@@ -184,6 +196,7 @@ export default function TemplatePreviewShell({ template }) {
         {buyButton}
         {error && <p role="alert" className="min-w-0 truncate text-xs text-red-600">{error}</p>}
       </div>
+      <CompareDock />
       {error && <p role="alert" className="hidden bg-red-50 px-3 py-1.5 text-center text-sm text-red-700 md:block">{error}</p>}
     </div>
   )

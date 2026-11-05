@@ -3,7 +3,10 @@ import Link from 'next/link'
 import { getFeaturedTemplates } from '../utils/lib/templates-data'
 
 import Container from '@component/Container'
+import Reveal from '@component/Reveal'
 import TemplateCard from '@component/TemplateCard'
+
+import '@style/atelier.css'
 
 // Home page section. Renders nothing until at least one template is visible.
 export default async function TemplatesSection() {
@@ -11,30 +14,30 @@ export default async function TemplatesSection() {
   if (!templates.length) return null
 
   return (
-    <Container classNames="pb-24 lg:pb-32">
-      <section aria-labelledby="home-templates" className="space-y-6">
-        <header className="flex flex-wrap items-end justify-between gap-4 ">
+    <section aria-labelledby="home-templates" className="at-root at-grain relative overflow-hidden border-y border-[var(--at-line)] py-24 lg:py-32">
+      <div className="at-aurora" aria-hidden="true"><i /><i /><i /></div>
+      <Container classNames="relative">
+        <Reveal as="header" className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <h2 id="home-templates" className="lf-display text-[28px] font-medium leading-[1.4] tracking-[-0.02em] text-black">
-              Website templates
+            <p className="sc-mono text-xs uppercase tracking-[0.2em] text-[var(--at-mute)]">Website templates</p>
+            <h2 id="home-templates" className="at-serif mt-3 max-w-2xl text-5xl leading-[0.96] sm:text-7xl">
+              Whole sites, <em className="text-[var(--at-forest)]">art-directed.</em>
             </h2>
-            <p className="mt-1 max-w-2xl text-sm text-neutral-600 sm:text-base">
-              Complete sites built from these components. Try each one live before you buy.
-            </p>
+            <p className="mt-4 max-w-xl text-lg text-[var(--at-mute)]">Walk through each one live, line two up side by side, then take the source.</p>
           </div>
-          <Link href="/templates" className="sc-focus text-sm font-semibold text-neutral-950 underline decoration-[var(--lf-leaf)] decoration-2 underline-offset-4">
-            Browse all templates
-          </Link>
-        </header>
+          <Link href="/templates" className="at-btn at-btn-dark sc-focus">Browse the collection <span aria-hidden="true">→</span></Link>
+        </Reveal>
 
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {templates.map((template) => (
+        <ul className={`mt-14 grid gap-x-8 gap-y-16 md:grid-cols-2 ${templates.length > 2 ? 'lg:grid-cols-3' : ''}`}>
+          {templates.map((template, index) => (
             <li key={template.slug} className="flex">
-              <TemplateCard template={template} />
+              <Reveal delay={index} className="flex w-full">
+                <TemplateCard template={template} index={index} />
+              </Reveal>
             </li>
           ))}
         </ul>
-      </section>
-    </Container>
+      </Container>
+    </section>
   )
 }

@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from 'react'
 
+import CompareDock from '@component/CompareDock'
+import Reveal from '@component/Reveal'
 import TemplateCard from '@component/TemplateCard'
 
 // templates arrive already stripped of provider data, so this is safe to ship to the browser
@@ -14,67 +16,56 @@ export default function TemplateCatalog({ templates, categories }) {
     return templates.filter((template) => {
       if (category !== 'all' && template.category !== category) return false
       if (!needle) return true
-      return [template.title, template.tagline, ...template.stack].some((text) =>
-        text.toLowerCase().includes(needle)
-      )
+      return [template.title, template.tagline, ...template.stack].some((text) => text.toLowerCase().includes(needle))
     })
   }, [templates, category, query])
 
-  const chip = (active) =>
-    `sc-focus rounded-full px-3 py-1.5 text-sm transition-colors ${
-      active
-        ? 'bg-neutral-950 text-white'
-        : 'bg-white text-neutral-700 ring-1 ring-neutral-950/10 hover:bg-neutral-50'
-    }`
+  const pill = (active) => `at-pill sc-focus ${active ? '' : ''}`
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-14">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
-          <button type="button" aria-pressed={category === 'all'} onClick={() => setCategory('all')} className={chip(category === 'all')}>
+          <button type="button" aria-pressed={category === 'all'} onClick={() => setCategory('all')} className={pill(category === 'all')}>
             All <span className="tabular-nums opacity-60">{templates.length}</span>
           </button>
           {categories.map(({ value, label, count }) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={category === value}
-              onClick={() => setCategory(value)}
-              className={chip(category === value)}
-            >
+            <button key={value} type="button" aria-pressed={category === value} onClick={() => setCategory(value)} className={pill(category === value)}>
               {label} <span className="tabular-nums opacity-60">{count}</span>
             </button>
           ))}
         </div>
 
         <div>
-          <label htmlFor="template-filter" className="sr-only">
-            Filter templates
-          </label>
+          <label htmlFor="template-filter" className="sr-only">Filter templates</label>
           <input
             id="template-filter"
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Filter by name or stack"
-            className="h-9 w-full rounded-lg bg-neutral-50 px-3 text-sm text-neutral-950 outline-none ring-1 ring-inset ring-neutral-950/10 placeholder:text-neutral-500 hover:bg-white focus:bg-white focus:ring-2 focus:ring-neutral-950 sm:w-64"
+            placeholder="Search by name or stack"
+            className="sc-focus h-[38px] w-full rounded-full bg-transparent px-4 text-sm text-[var(--at-ink)] placeholder:text-[var(--at-mute)] ring-1 ring-[var(--at-line)] sm:w-64"
           />
         </div>
       </div>
 
       {visible.length ? (
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((template) => (
-            <li key={template.slug} className="flex">
-              <TemplateCard template={template} />
+        <ul className="grid gap-x-10 gap-y-20 lg:grid-cols-2">
+          {visible.map((template, index) => (
+            <li key={template.slug} className={`flex ${index % 2 ? 'lg:mt-24' : ''}`}>
+              <Reveal delay={index % 2} className="flex w-full">
+                <TemplateCard template={template} index={templates.indexOf(template)} />
+              </Reveal>
             </li>
           ))}
         </ul>
       ) : (
-        <p role="status" className="rounded-2xl p-10 text-center text-sm text-neutral-600 ring-1 ring-neutral-950/10 sc-hatch">
-          No templates match. Try clearing the filter.
+        <p role="status" className="rounded-3xl p-12 text-center text-sm text-[var(--at-mute)] ring-1 ring-[var(--at-line)]">
+          Nothing matches. Try clearing the filter.
         </p>
       )}
+
+      <CompareDock />
     </div>
   )
 }
