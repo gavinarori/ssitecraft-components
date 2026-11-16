@@ -1,12 +1,12 @@
 import Link from 'next/link'
 
-import { getAllTemplates } from '../src/utils/lib/templates-data'
+import { getAllTemplates } from '@util/lib/templates-data'
 import { getAllCategories } from '@util/components-data'
 
 import Container from '@component/Container'
 import CollectionGrid from '@component/CollectionGrid'
 import HeroBanner from '@component/HeroBanner'
-import { Compare, FeatureCards, Manifesto, PhotoCta } from '@component/LandingSections'
+import { Compare, FeatureCards, Manifesto, PhotoCta, Services } from '@component/LandingSections'
 import TemplatesSection from '@component/TemplatesSection'
 
 export default async function Page() {
@@ -20,6 +20,7 @@ export default async function Page() {
     components ? `${components} components` : null,
     collections ? `${collections} collections` : null,
     templates.length ? `${templates.length} website ${templates.length === 1 ? 'template' : 'templates'}` : null,
+    'custom websites & apps',
   ]
     .filter(Boolean)
     .join(' · ')
@@ -28,6 +29,7 @@ export default async function Page() {
     { label: 'Free components', href: componentsHref },
     { label: 'Pro packs', href: '#pricing' },
     { label: 'Website templates', href: '/templates' },
+    { label: 'Custom builds', href: '#services' },
     { label: 'Colors', href: '/colors' },
   ]
 
@@ -38,9 +40,7 @@ export default async function Page() {
       <Manifesto componentsHref={componentsHref} />
 
       <FeatureCards componentsHref={componentsHref} />
-
-      <TemplatesSection />
-
+      
       <div id="mainContent" className="scroll-mt-20">
         {categories.map(({ slug, title, subtitle, items }) => (
           <section key={slug} aria-labelledby={`cat-${slug}`}>
@@ -65,9 +65,13 @@ export default async function Page() {
         ))}
       </div>
 
+       <TemplatesSection />
+       
       <Compare />
 
       <PhotoCta componentsHref={componentsHref} />
+
+      <Services />
     </>
   )
 }
