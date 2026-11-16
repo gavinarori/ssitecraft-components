@@ -75,7 +75,7 @@ export default function Footer() {
           <p>&copy; {year} Sitecraft. All rights reserved.</p>
           <p>
             Made by{' '}
-            <a href="https://github.com/gavinarori" rel="noreferrer noopener" target="_blank" className="lf-focus font-medium text-[var(--lf-paper)] hover:text-[var(--lf-lime)]">
+            <a href="https://gavin-arori.vercel.app/" rel="noreferrer noopener" target="_blank" className="lf-focus font-medium text-[var(--lf-paper)] hover:text-[var(--lf-lime)]">
               Gavin Arori
             </a>
           </p>

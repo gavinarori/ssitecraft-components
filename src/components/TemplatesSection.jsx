@@ -20,7 +20,7 @@ export default async function TemplatesSection() {
         <Reveal as="header" className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="sc-mono text-xs uppercase tracking-[0.2em] text-[var(--at-mute)]">Website templates</p>
-            <h2 id="home-templates" className="at-serif mt-3 max-w-2xl text-5xl leading-[0.96] sm:text-7xl">
+            <h2 id="home-templates" className="at-serif mt-3 max-w-2xl text-2xl leading-[0.96] sm:text-2xl">
               Whole sites, <em className="text-[var(--at-forest)]">art-directed.</em>
             </h2>
             <p className="mt-4 max-w-xl text-lg text-[var(--at-mute)]">Walk through each one live, line two up side by side, then take the source.</p>
