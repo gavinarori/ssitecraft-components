@@ -1,11 +1,11 @@
-'use client'
-
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { useInView } from 'react-intersection-observer'
 
 import { componentPreviewHtml, componentPreviewJsx, componentPreviewVue } from '@util/transformers'
 import { componentBreakpoints } from '@data/breakpoints'
+import { applyThemeToHtml, toTokenClasses } from '@util/lib/theme-inject'
+import { usePreviewTheme } from '@util/lib/theme-store'
 
 import PreviewCreator from '@component/PreviewCreator'
 import PreviewBreakpoint from '@component/PreviewBreakpoint'
@@ -13,8 +13,9 @@ import PreviewCode from '@component/PreviewCode'
 import PreviewCopy from '@component/PreviewCopy'
 import PreviewIframe from '@component/PreviewIframe'
 import PreviewInteractive from '@component/PreviewInteractive'
+import PreviewTheme from '@component/PreviewTheme'
+import PreviewTokens from '@component/PreviewTokens'
 import PreviewTitle from '@component/PreviewTitle'
-import LockedCode from '@component/LockedCode'
 import PreviewView from '@component/PreviewView'
 import PreviewType from '@component/PreviewType'
 
@@ -28,13 +29,12 @@ export default function ComponentPreview({ componentData, componentContainer }) 
   const [componentVue, setComponentVue] = useState('')
   const [isDarkMode, setIsDarkMode] = useState(false)
   const [isInteractive, setIsInteractive] = useState(false)
+  const [useTokens, setUseTokens] = useState(false)
   const [previewCode, setPreviewCode] = useState('')
   const [previewWidth, setPreviewWidth] = useState('100%')
   const [showPreview, setShowPreview] = useState(true)
-  const [loadError, setLoadError] = useState('')
 
-  // Pro components always preview. 'locked' only hides the CODE until this browser has bought the pack.
-  const [codeLocked, setCodeLocked] = useState(false)
+  const [themeId] = usePreviewTheme()
 
   const { ref, inView } = useInView({
     threshold: 0,
@@ -54,6 +54,18 @@ export default function ComponentPreview({ componentData, componentContainer }) 
 
   const trueComponentContainer = componentSpace || componentContainer?.previewInner
   const componentWrapper = componentContainer?.previewHeight || 'h-[400px] lg:h-[600px]'
+
+  // the theme is applied to what the iframe shows, never to the code the visitor copies
+  const shownHtml = useMemo(
+    () => applyThemeToHtml(componentHtml, { themeId, fileIsDark: !!(componentHasDark && isDarkMode) }),
+    [componentHtml, themeId, componentHasDark, isDarkMode],
+  )
+
+  // "theme tokens" rewrites the palette classes of the code the visitor copies (html, jsx or vue)
+  const shownCode = useMemo(
+    () => (useTokens ? toTokenClasses(previewCode, { fileIsDark: !!(componentHasDark && isDarkMode) }) : previewCode),
+    [useTokens, previewCode, componentHasDark, isDarkMode],
+  )
 
   const componentHash = `component-${componentId}`
 
@@ -110,44 +122,10 @@ export default function ComponentPreview({ componentData, componentContainer }) 
       .filter(Boolean)
       .join('-')
 
-    let textResponse = null
-    let tried = ''
-    let codeLockedNow = false
+    const componentUrl = `/components/${componentCategory}-${componentSlug}/${componentPath}.html`
 
-    if (componentData.pro) {
-      // preview=1: the server always returns the HTML for the live preview, and says in a header
-      // whether this browser may also see and copy the code (buyers and free samples).
-      tried = `/api/code/${componentData.packId}/${componentPath}.html?preview=1`
-      const fetchResponse = await fetch(tried).catch(() => null)
-      if (fetchResponse?.ok) {
-        codeLockedNow = fetchResponse.headers.get('x-code-access') !== 'granted'
-        setCodeLocked(codeLockedNow)
-        textResponse = await fetchResponse.text()
-      }
-    } else {
-      // Try the slug as written, then lower-case (Vercel's file system is case-sensitive)
-      const folders = [...new Set([`${componentCategory}-${componentSlug}`, `${componentCategory}-${componentSlug}`.toLowerCase()])]
-      for (const folder of folders) {
-        tried = `/components/${folder}/${componentPath}.html`
-        try {
-          const fetchResponse = await fetch(tried)
-          if (fetchResponse.ok) {
-            const text = await fetchResponse.text()
-            // A missing file can come back as an HTML 404 page with status 200 on some hosts
-            if (text && !/<title>\s*404/i.test(text)) {
-              textResponse = text
-              break
-            }
-          }
-        } catch {}
-      }
-    }
-
-    if (textResponse === null) {
-      setLoadError(`Could not load ${tried}. Check that this file exists under public${tried}.`)
-      return
-    }
-    setLoadError('')
+    const fetchResponse = await fetch(componentUrl)
+    const textResponse = await fetchResponse.text()
     const transformedHtml = componentPreviewHtml(
       textResponse,
       trueComponentContainer,
@@ -156,37 +134,28 @@ export default function ComponentPreview({ componentData, componentContainer }) 
     const transformedJsx = componentPreviewJsx(textResponse)
     const transformedVue = componentPreviewVue(textResponse)
 
-    // Locked: keep the markup out of the code view, the copy button and the JSX/Vue converters
-    const keepCode = !(componentData.pro && codeLockedNow)
-    setPreviewCode(keepCode ? textResponse : '')
-    setComponentCode(keepCode ? textResponse : '')
+    setPreviewCode(textResponse)
+    setComponentCode(textResponse)
     setComponentHtml(transformedHtml)
-    setComponentJsx(keepCode ? transformedJsx : '')
-    setComponentVue(keepCode ? transformedVue : '')
+    setComponentJsx(transformedJsx)
+    setComponentVue(transformedVue)
   }
 
   return (
     <div ref={ref} id={componentHash}>
       <div className="space-y-4">
         <div className="lg:flex lg:items-center">
-          {componentHtml && (
+          {componentCode && (
             <div className="flex flex-wrap items-center  gap-2 sm:gap-4">
               <PreviewView handleSetShowPreview={setShowPreview}  />
 
-              {!codeLocked && <PreviewType componentId={componentId} handleSetCodeType={setCodeType} />}
+              <PreviewType componentId={componentId} handleSetCodeType={setCodeType} />
 
-              {codeLocked ? (
-                <button
-                  type="button"
-                  onClick={() => setShowPreview(false)}
-                  className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-800 shadow-sm hover:bg-neutral-50"
-                >
-                  <svg viewBox="0 0 20 20" fill="currentColor" className="size-3.5" aria-hidden="true"><path fillRule="evenodd" d="M10 1a4 4 0 0 0-4 4v2H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-1V5a4 4 0 0 0-4-4Zm2 6V5a2 2 0 1 0-4 0v2h4Z" clipRule="evenodd" /></svg>
-                  Pro code
-                </button>
-              ) : (
-                <PreviewCopy componentCode={previewCode} codeType={codeType} />
-              )}
+              <PreviewCopy componentCode={shownCode} codeType={codeType} />
+
+              <PreviewTheme />
+
+              <PreviewTokens useTokens={useTokens} handleSetUseTokens={setUseTokens} />
 
               {componentHasInteractive && (
                 <PreviewInteractive
@@ -206,17 +175,11 @@ export default function ComponentPreview({ componentData, componentContainer }) 
           </div>
         </div>
 
-        {loadError && (
-          <p className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-            <strong>{componentTitle}</strong>: {loadError}
-          </p>
-        )}
-
         <div className="relative">
           <div>
             <PreviewIframe
               showPreview={showPreview}
-              componentHtml={componentHtml}
+              componentHtml={shownHtml}
               componentTitle={componentTitle}
               previewWidth={previewWidth}
               previewHeight={componentWrapper}
@@ -224,17 +187,13 @@ export default function ComponentPreview({ componentData, componentContainer }) 
               previewDark={componentHasDark && isDarkMode}
             />
 
-            {codeLocked ? (
-              <LockedCode hidden={showPreview} pack={componentData.pack} single={componentData.single} />
-            ) : (
             <PreviewCode
               componentId={componentId}
               showPreview={showPreview}
               codeType={codeType}
               showToggle={!isInteractive}
-              componentCode={previewCode}
+              componentCode={shownCode}
             />
-            )}
           </div>
         </div>
 
