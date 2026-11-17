@@ -102,7 +102,7 @@ export default function PreviewTheme() {
           </ul>
           <div className="mt-2 border-t border-slate-100 pt-2 text-xs text-slate-500">
             Previews only: the code you copy keeps its original classes.{' '}
-            <Link href={current ? `/themes?theme=${current.id}` : '/themes'} className="font-medium text-indigo-600 hover:underline">
+            <Link href="/#studio" className="font-medium text-indigo-600 hover:underline">
               Open theme studio
             </Link>
           </div>

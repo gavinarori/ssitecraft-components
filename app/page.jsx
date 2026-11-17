@@ -8,6 +8,7 @@ import CollectionGrid from '@component/CollectionGrid'
 import HeroBanner from '@component/HeroBanner'
 import { Compare, FeatureCards, Manifesto, PhotoCta, Services } from '@component/LandingSections'
 import TemplatesSection from '@component/TemplatesSection'
+import ThemeStudioSection from '@component/ThemeStudioSection'
 
 export default async function Page() {
   const [categories, templates] = await Promise.all([getAllCategories(), getAllTemplates()])
@@ -64,9 +65,11 @@ export default async function Page() {
           </section>
         ))}
       </div>
+      
+      <ThemeStudioSection />
 
        <TemplatesSection />
-       
+
       <Compare />
 
       <PhotoCta componentsHref={componentsHref} />

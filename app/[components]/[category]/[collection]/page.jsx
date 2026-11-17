@@ -10,7 +10,7 @@ import { ogMeta, twitterMeta } from '@data/metadata'
 import PackBanner from '@component/PackBanner'
 import Ad from '@component/Ad'
 import Container from '@component/Container'
-import { MDXRemote } from 'next-mdx-remote/rsc'
+import MdxRemoteRender from '@component/MdxRemoteRender'
 import CollectionList from '@component/CollectionList'
 
 const mdxComponents = {
@@ -66,14 +66,13 @@ async function getCollection(params) {
     // The payment variant ID is private. Remove it before the frontmatter goes to the browser.
     delete mdxSource.frontmatter.lemonsqueezy
     delete mdxSource.frontmatter.componentVariant
-    for (const item of Object.values(mdxSource.frontmatter.components ?? {})) delete item.lemonsqueezy
 
     return {
       collectionData: {
         ...mdxSource.frontmatter,
         slug: params.collection,
       },
-      collectionSource: componentItem,
+      collectionContent: mdxSource,
     }
   } catch (error) {
     console.error(`[components] failed to load ${file}:`, error)
@@ -82,19 +81,19 @@ async function getCollection(params) {
 }
 
 export default async function Page(props) {
-  const { collectionData, collectionSource } = await getCollection(await props.params)
+  const { collectionData, collectionContent } = await getCollection(await props.params)
 
   const isPro = String(collectionData.access ?? '').trim().toLowerCase() === 'pro'
   const price = Number(collectionData.price)
-  const packSinglePrice = Number(collectionData.componentPrice) > 0 ? Number(collectionData.componentPrice) : null
   const freeIds = new Set((Array.isArray(collectionData.free) ? collectionData.free : []).map(String))
   const packId = `${collectionData.category}-${collectionData.slug}`
-  const forSale = isPro && (price > 0 || packSinglePrice)
+  const forSale = isPro && price > 0
   const pack = {
     id: packId,
     title: collectionData.title,
-    price: price > 0 ? price : null,
+    price: forSale ? price : null,
     count: Object.keys(collectionData.components ?? {}).length,
+    componentPrice: forSale && Number(collectionData.componentPrice) > 0 ? Number(collectionData.componentPrice) : null,
   }
 
   const componentsData = {
@@ -118,10 +117,7 @@ export default async function Page(props) {
           open: !isPro || freeIds.has(String(componentId)),
           packId,
           pack,
-          single: (() => {
-            const unit = Number(componentItem.price) > 0 ? Number(componentItem.price) : packSinglePrice
-            return isPro && !freeIds.has(String(componentId)) && unit ? { id: componentId, price: unit } : null
-          })(),
+          previewImage: isPro ? `/previews/${packId}/${componentId}.jpg` : null,
         }
       }
     ),
@@ -131,14 +127,13 @@ export default async function Page(props) {
     <Container id="mainContent" classNames="py-8 lg:py-12 space-y-8">
       <Ad />
 
-      {forSale && <PackBanner pack={pack} freeCount={freeIds.size} singlePrice={packSinglePrice} />}
+      {forSale && <PackBanner pack={pack} freeCount={freeIds.size} />}
 
       <div className="prose max-w-none">
-        {/* Rendered on the server (rsc), so there is no second copy of React and no next.config workaround */}
-        <MDXRemote
-          source={collectionSource}
-          components={mdxComponents}
-          options={{ parseFrontmatter: true, scope: componentsData, blockJS: false, blockDangerousJS: false }}
+        <MdxRemoteRender
+          mdxSource={collectionContent}
+          mdxComponents={mdxComponents}
+          mdxScope={componentsData}
         />
       </div>
     </Container>
