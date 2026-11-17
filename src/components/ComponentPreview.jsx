@@ -7,6 +7,7 @@ import { componentBreakpoints } from '@data/breakpoints'
 import { applyThemeToHtml, toTokenClasses } from '@util/lib/theme-inject'
 import { usePreviewTheme } from '@util/lib/theme-store'
 
+import LockedCode from '@component/LockedCode'
 import PreviewCreator from '@component/PreviewCreator'
 import PreviewBreakpoint from '@component/PreviewBreakpoint'
 import PreviewCode from '@component/PreviewCode'
@@ -30,6 +31,8 @@ export default function ComponentPreview({ componentData, componentContainer }) 
   const [isDarkMode, setIsDarkMode] = useState(false)
   const [isInteractive, setIsInteractive] = useState(false)
   const [useTokens, setUseTokens] = useState(false)
+  const [locked, setLocked] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [previewCode, setPreviewCode] = useState('')
   const [previewWidth, setPreviewWidth] = useState('100%')
   const [showPreview, setShowPreview] = useState(true)
@@ -50,7 +53,11 @@ export default function ComponentPreview({ componentData, componentContainer }) 
     creator: componentCreator,
     dark: componentHasDark,
     interactive: componentHasInteractive,
+    pack: componentPack,
   } = componentData
+
+  // for the unlock panel on paid components
+  const single = componentPack?.componentPrice ? { id: componentId, price: componentPack.componentPrice } : null
 
   const trueComponentContainer = componentSpace || componentContainer?.previewInner
   const componentWrapper = componentContainer?.previewHeight || 'h-[400px] lg:h-[600px]'
@@ -118,44 +125,64 @@ export default function ComponentPreview({ componentData, componentContainer }) 
     const useDarkMode = componentHasDark && useDark
     const useInteractiveMode = componentHasInteractive && useInteractive
 
-    const componentPath = [componentId, useDarkMode && 'dark', useInteractiveMode && 'interactive']
-      .filter(Boolean)
-      .join('-')
+    // Code only ever comes from /api/component-code, which checks access on the server.
+    const query = new URLSearchParams({ category: componentCategory, slug: componentSlug, id: String(componentId) })
+    useDarkMode && query.set('dark', '1')
+    useInteractiveMode && query.set('interactive', '1')
 
-    const componentUrl = `/components/${componentCategory}-${componentSlug}/${componentPath}.html`
+    const load = async (extra = '') => fetch(`/api/component-code?${query}${extra}`)
 
-    const fetchResponse = await fetch(componentUrl)
-    const textResponse = await fetchResponse.text()
-    const transformedHtml = componentPreviewHtml(
-      textResponse,
-      trueComponentContainer,
-      useDark,
-    )
-    const transformedJsx = componentPreviewJsx(textResponse)
-    const transformedVue = componentPreviewVue(textResponse)
+    let response = await load()
+    let isLocked = false
+
+    // Paid component the visitor has not bought: show the live preview, keep the code out of the page.
+    if (response.status === 403) {
+      response = await load('&mode=preview')
+      isLocked = true
+    }
+
+    if (!response.ok) {
+      setLoadError(`Could not load component ${componentId}.`)
+      return
+    }
+    setLoadError('')
+
+    const textResponse = await response.text()
+    const transformedHtml = componentPreviewHtml(textResponse, trueComponentContainer, useDark)
+
+    setLocked(isLocked)
+    setComponentHtml(transformedHtml)
+
+    if (isLocked) {
+      // never keep the source of a locked component in state
+      setComponentCode('')
+      setPreviewCode('')
+      setComponentJsx('')
+      setComponentVue('')
+      return
+    }
 
     setPreviewCode(textResponse)
     setComponentCode(textResponse)
-    setComponentHtml(transformedHtml)
-    setComponentJsx(transformedJsx)
-    setComponentVue(transformedVue)
+    setComponentJsx(componentPreviewJsx(textResponse))
+    setComponentVue(componentPreviewVue(textResponse))
   }
 
   return (
     <div ref={ref} id={componentHash}>
       <div className="space-y-4">
         <div className="lg:flex lg:items-center">
-          {componentCode && (
+          {(componentCode || locked) && (
             <div className="flex flex-wrap items-center  gap-2 sm:gap-4">
               <PreviewView handleSetShowPreview={setShowPreview}  />
 
-              <PreviewType componentId={componentId} handleSetCodeType={setCodeType} />
+              {!locked && <PreviewType componentId={componentId} handleSetCodeType={setCodeType} />}
 
-              <PreviewCopy componentCode={shownCode} codeType={codeType} />
+              {!locked && <PreviewCopy componentCode={shownCode} codeType={codeType} />}
 
               <PreviewTheme />
 
-              <PreviewTokens useTokens={useTokens} handleSetUseTokens={setUseTokens} />
+              {!locked && <PreviewTokens useTokens={useTokens} handleSetUseTokens={setUseTokens} />}
 
               {componentHasInteractive && (
                 <PreviewInteractive
@@ -175,6 +202,12 @@ export default function ComponentPreview({ componentData, componentContainer }) 
           </div>
         </div>
 
+        {loadError && (
+          <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+            <strong>{componentTitle}</strong>: {loadError}
+          </p>
+        )}
+
         <div className="relative">
           <div>
             <PreviewIframe
@@ -187,13 +220,17 @@ export default function ComponentPreview({ componentData, componentContainer }) 
               previewDark={componentHasDark && isDarkMode}
             />
 
-            <PreviewCode
-              componentId={componentId}
-              showPreview={showPreview}
-              codeType={codeType}
-              showToggle={!isInteractive}
-              componentCode={shownCode}
-            />
+            {locked ? (
+              <LockedCode hidden={showPreview} pack={componentPack} single={single} />
+            ) : (
+              <PreviewCode
+                componentId={componentId}
+                showPreview={showPreview}
+                codeType={codeType}
+                showToggle={!isInteractive}
+                componentCode={shownCode}
+              />
+            )}
           </div>
         </div>
 
