@@ -93,7 +93,8 @@ export default async function Page(props) {
     title: collectionData.title,
     price: forSale ? price : null,
     count: Object.keys(collectionData.components ?? {}).length,
-    componentPrice: forSale && Number(collectionData.componentPrice) > 0 ? Number(collectionData.componentPrice) : null,
+    // a single component can be on sale even when the whole pack is not (no `price:` line)
+    componentPrice: isPro && Number(collectionData.componentPrice) > 0 ? Number(collectionData.componentPrice) : null,
   }
 
   const componentsData = {

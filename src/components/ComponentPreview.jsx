@@ -57,7 +57,7 @@ export default function ComponentPreview({ componentData, componentContainer }) 
   } = componentData
 
   // for the unlock panel on paid components
-  const single = componentPack?.componentPrice ? { id: componentId, price: componentPack.componentPrice } : null
+  const single = { id: componentId, price: componentPack?.componentPrice || null }
 
   const trueComponentContainer = componentSpace || componentContainer?.previewInner
   const componentWrapper = componentContainer?.previewHeight || 'h-[400px] lg:h-[600px]'
