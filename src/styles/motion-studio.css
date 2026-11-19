@@ -1,0 +1,66 @@
+/* Motion studio demos. Every animation reads the five --m-* tokens set on .ms-stage. */
+@keyframes ms-rise { from { opacity: 0; transform: translateY(var(--m-dist)); filter: blur(var(--m-blur)); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes ms-mask { from { transform: translateY(110%); filter: blur(var(--m-blur)); } to { transform: none; filter: none; } }
+@keyframes ms-pop { from { opacity: 0; transform: scale(.9) translateY(calc(var(--m-dist) * .5)); } to { opacity: 1; transform: none; } }
+@keyframes ms-marquee { to { transform: translateX(-50%); } }
+@keyframes ms-slide { from { transform: translateX(0); } to { transform: translateX(calc(100cqw - 100%)); } }
+@keyframes ms-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.ms-rise { animation: ms-rise var(--m-dur) var(--m-ease) both; animation-delay: calc(var(--i, 0) * var(--m-stagger)); }
+.ms-pop { animation: ms-pop var(--m-dur) var(--m-ease) both; animation-delay: calc(var(--i, 0) * var(--m-stagger)); }
+.ms-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.ms-mask > span { display: inline-block; animation: ms-mask var(--m-dur) var(--m-ease) both; animation-delay: calc(var(--i, 0) * var(--m-stagger)); }
+.ms-draw { stroke-dasharray: 1; animation: ms-draw calc(var(--m-dur) * 1.6) var(--m-ease) both; animation-delay: calc(var(--i, 0) * var(--m-stagger)); }
+
+.ms-magnet { transform: translate(var(--mx, 0px), var(--my, 0px)); transition: transform calc(var(--m-dur) * .7) var(--m-ease); will-change: transform; }
+.ms-lift { transition: transform var(--m-dur) var(--m-ease), box-shadow var(--m-dur) var(--m-ease); }
+.ms-lift:hover { transform: translateY(calc(var(--m-dist) * -.3)); box-shadow: 0 24px 50px -24px rgb(0 0 0 / .45); }
+.ms-spot { background: radial-gradient(240px circle at var(--sx, 50%) var(--sy, 50%), rgb(215 242 107 / .22), transparent 60%); opacity: 0; transition: opacity var(--m-dur) var(--m-ease); }
+.ms-lift:hover .ms-spot { opacity: 1; }
+.ms-track { container-type: inline-size; }
+.ms-dot { animation: ms-slide calc(var(--m-dur) * 2) var(--m-ease) infinite alternate; }
+.ms-marquee { animation: ms-marquee calc(var(--m-dur) * 18) linear infinite; width: max-content; }
+.ms-marquee:hover { animation-play-state: paused; }
+.ms-toast { transition: opacity var(--m-dur) var(--m-ease), transform var(--m-dur) var(--m-ease), filter var(--m-dur) var(--m-ease); }
+.ms-toast[data-open='false'] { opacity: 0; transform: translateY(var(--m-dist)) scale(.96); filter: blur(var(--m-blur)); pointer-events: none; }
+
+/* Real visitors who ask for less motion get less motion. The studio can preview that. */
+.ms-reduce *, .ms-reduce *::before, .ms-reduce *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ms-stage *, .ms-stage *::before, .ms-stage *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+
+/* ---------- scenes ---------- */
+/* Kinetic type: every letter reads the same tokens, stagger is scaled down so long lines stay quick */
+@keyframes ms-l-rise { from { opacity: 0; transform: translateY(calc(var(--m-dist) * 1.2)); filter: blur(var(--m-blur)); } }
+@keyframes ms-l-blur { from { opacity: 0; transform: scale(1.3); filter: blur(calc(var(--m-blur) * 2 + 8px)); } }
+@keyframes ms-l-flip { from { opacity: 0; transform: rotateX(-100deg) translateY(.25em); } }
+@keyframes ms-l-scatter { from { opacity: 0; transform: translate(calc(var(--rx) * var(--m-dist) * 2.4), calc(var(--ry) * var(--m-dist) * 2.4)) rotate(calc(var(--rr) * 50deg)) scale(.5); } }
+@keyframes ms-l-wave { 50% { transform: translateY(-.14em); } }
+.ms-ltr { display: inline-block; transform-origin: 50% 100%; animation-duration: var(--m-dur); animation-timing-function: var(--m-ease); animation-fill-mode: both; animation-delay: calc(var(--i) * var(--m-stagger) * .35); }
+.ms-ltr-rise { animation-name: ms-l-rise; }
+.ms-ltr-blur { animation-name: ms-l-blur; }
+.ms-ltr-flip { animation-name: ms-l-flip; }
+.ms-ltr-scatter { animation-name: ms-l-scatter; }
+.ms-ltr-wave { animation-name: ms-l-rise, ms-l-wave; animation-duration: var(--m-dur), calc(var(--m-dur) * 1.8); animation-timing-function: var(--m-ease), ease-in-out; animation-fill-mode: both, none; animation-iteration-count: 1, infinite; animation-delay: calc(var(--i) * var(--m-stagger) * .35), calc(var(--m-dur) + var(--i) * var(--m-stagger) * .35); }
+
+/* Pointer garden: --k (0..1) is set from the pointer, the tokens decide how it eases back */
+@keyframes ms-dotin { from { opacity: 0; transform: scale(0); } }
+.ms-gd { --k: 0; display: grid; place-items: center; }
+.ms-gd::before { content: ''; width: 8px; height: 8px; border-radius: 999px; background: color-mix(in srgb, #d7f26b calc(var(--k) * 100%), rgb(255 255 255 / .38)); transform: scale(calc(1 + var(--k) * 3.6)); transition: transform calc(var(--m-dur) * .9) var(--m-ease), background-color calc(var(--m-dur) * .9) var(--m-ease); animation: ms-dotin var(--m-dur) var(--m-ease) backwards; animation-delay: calc(var(--r) * var(--m-stagger) * .35); }
+
+/* Ripples */
+@keyframes ms-ring { from { transform: translate(-50%, -50%) scale(.02); opacity: .95; } to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+@keyframes ms-core { from { transform: translate(-50%, -50%) scale(0); opacity: 1; } to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+.ms-ring { position: absolute; left: 0; top: 0; width: 560px; height: 560px; border-radius: 999px; border: 2px solid var(--at-lime); animation: ms-ring calc(var(--m-dur) * 2.4) var(--m-ease) both; animation-delay: calc(var(--i) * var(--m-stagger) * 1.4); }
+.ms-ring-soft { border-color: rgb(255 255 255 / .55); border-width: 1px; }
+.ms-core { position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 999px; background: var(--at-lime); animation: ms-core calc(var(--m-dur) * 1.2) var(--m-ease) both; }
+
+/* Compose: position eases with the tokens, so Shuffle shows the curve. Each element has an entrance and a loop. */
+@keyframes ms-float { 0%, 100% { transform: translateY(-10px); } 50% { transform: translateY(10px); } }
+@keyframes ms-spin { to { transform: rotate(360deg); } }
+@keyframes ms-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+.ms-el { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); transform: translate(-50%, -50%); transition: left calc(var(--m-dur) * 1.3) var(--m-ease), top calc(var(--m-dur) * 1.3) var(--m-ease); cursor: pointer; }
+.ms-loop-float { animation: ms-float calc(var(--m-dur) * 4) ease-in-out infinite; }
+.ms-loop-spin { animation: ms-spin calc(var(--m-dur) * 8) linear infinite; }
+.ms-loop-pulse { animation: ms-pulse calc(var(--m-dur) * 2.2) ease-in-out infinite; }

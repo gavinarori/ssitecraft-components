@@ -1,0 +1,73 @@
+<section class="mx relative isolate flex h-full min-h-[600px] flex-col overflow-hidden bg-white">
+  <style>
+    .mx{--e:var(--motion-ease,cubic-bezier(.16,1,.3,1));--d:var(--motion-duration,900ms);--s:var(--motion-stagger,90ms);--dist:var(--motion-distance,28px)}
+    @keyframes mx-mask{from{transform:translateY(110%)}to{transform:none}}
+    @keyframes mx-rise{from{opacity:0;transform:translateY(var(--dist))}to{opacity:1;transform:none}}
+    @keyframes mx-drift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(40px,-30px,0) scale(1.12)}}
+    @keyframes mx-ping{75%,100%{transform:scale(2.2);opacity:0}}
+    @keyframes mx-marquee{to{transform:translateX(-50%)}}
+    .mx-word{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+    .mx-word>span{display:inline-block;animation:mx-mask var(--d) var(--e) backwards;animation-delay:calc(var(--i)*var(--s) + 120ms)}
+    .mx-rise{animation:mx-rise var(--d) var(--e) backwards;animation-delay:calc(var(--i)*var(--s) + 450ms)}
+    .mx-blob{animation:mx-drift 14s ease-in-out infinite}
+    .mx-blob-2{animation-duration:18s;animation-direction:reverse}
+    .mx-ping{animation:mx-ping 1.8s cubic-bezier(0,0,.2,1) infinite}
+    .mx-marquee{width:max-content;animation:mx-marquee 28s linear infinite}
+    .mx-marquee:hover{animation-play-state:paused}
+    .mx-magnet{transform:translate(var(--mx,0px),var(--my,0px));transition:transform calc(var(--d)*.6) var(--e)}
+    @media (prefers-reduced-motion:reduce){.mx *{animation:none!important;transition-duration:1ms!important}}
+  </style>
+
+  <div aria-hidden="true" class="mx-blob absolute -left-24 top-10 -z-10 size-96 rounded-full bg-indigo-200/60 blur-3xl"></div>
+  <div aria-hidden="true" class="mx-blob mx-blob-2 absolute -right-16 bottom-24 -z-10 size-96 rounded-full bg-violet-200/60 blur-3xl"></div>
+  <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#0000000a_1px,transparent_1px),linear-gradient(to_bottom,#0000000a_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,#000,transparent_70%)]"></div>
+
+  <div class="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-6 text-center">
+    <span class="mx-rise inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 ring-1 ring-indigo-100" style="--i:-2">
+      <span class="relative flex size-2"><span class="mx-ping absolute inline-flex size-full rounded-full bg-indigo-500 opacity-60"></span><span class="relative inline-flex size-2 rounded-full bg-indigo-600"></span></span>
+      Spring release is live
+    </span>
+
+    <h1 class="mt-6 text-5xl font-semibold tracking-tight text-gray-900 sm:text-7xl">
+      <span class="mx-word mr-[.22em]"><span style="--i:0">Interfaces</span></span>
+      <span class="mx-word mr-[.22em]"><span style="--i:1">people</span></span>
+      <span class="mx-word"><span style="--i:2" class="text-indigo-600">remember.</span></span>
+    </h1>
+
+    <p class="mx-rise mt-6 max-w-xl text-lg leading-8 text-gray-600" style="--i:1">Hand-tuned motion, considered type and quiet details. Components that feel finished the moment they land in your product.</p>
+
+    <div class="mx-rise -m-6 mt-4 p-6" style="--i:2" data-magnet-area>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a href="#" data-magnet class="mx-magnet inline-flex items-center gap-2 rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Start a project <span aria-hidden="true">→</span></a>
+        <a href="#" class="inline-flex items-center rounded-full px-6 py-3 text-sm font-semibold text-gray-900 ring-1 ring-gray-300 transition hover:bg-gray-50">See the work</a>
+      </div>
+    </div>
+
+    <div class="mx-rise mt-8 flex items-center gap-3 text-sm text-gray-500" style="--i:3">
+      <span class="flex -space-x-2" aria-hidden="true"><i class="size-7 rounded-full bg-indigo-300 ring-2 ring-white"></i><i class="size-7 rounded-full bg-violet-300 ring-2 ring-white"></i><i class="size-7 rounded-full bg-sky-300 ring-2 ring-white"></i></span>
+      Trusted by 2,400+ product teams
+    </div>
+  </div>
+
+  <div class="mx-rise overflow-hidden border-t border-gray-100 py-5 [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]" style="--i:5">
+    <div class="mx-marquee flex gap-14 text-xl font-semibold tracking-tight text-gray-400" aria-hidden="true">
+      <span>Atelier</span><span>Forest</span><span>Lumen</span><span>Notch</span><span>Halo</span><span>Verde</span><span>Folio</span><span>Ember</span>
+      <span>Atelier</span><span>Forest</span><span>Lumen</span><span>Notch</span><span>Halo</span><span>Verde</span><span>Folio</span><span>Ember</span>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      document.querySelectorAll('[data-magnet-area]').forEach(function(area){
+        var el = area.querySelector('[data-magnet]');
+        area.addEventListener('pointermove', function(e){
+          var b = area.getBoundingClientRect();
+          el.style.setProperty('--mx', ((e.clientX - b.left - b.width / 2) * .18) + 'px');
+          el.style.setProperty('--my', ((e.clientY - b.top - b.height / 2) * .35) + 'px');
+        });
+        area.addEventListener('pointerleave', function(){ el.style.setProperty('--mx','0px'); el.style.setProperty('--my','0px'); });
+      });
+    })();
+  </script>
+</section>
