@@ -119,3 +119,49 @@ export function Reveal({ children }) {
 }
 `
 }
+
+/* ---------- share links: the whole feel (and the scene) in a short string ---------- */
+
+const within = (value, min, max) => {
+  const n = Number(value)
+  return Number.isFinite(n) && n >= min && n <= max ? n : null
+}
+
+/** "d=900&s=100&x=32&b=6&c=.16,1,.3,1&sc=type"  (preset name is kept only as a label) */
+export function encodeShare(t, scene = 'gallery') {
+  const params = new URLSearchParams({
+    d: String(t.duration),
+    s: String(t.stagger),
+    x: String(t.distance),
+    b: String(t.blur),
+    c: t.curve.map((n) => +Number(n).toFixed(3)).join(','),
+    sc: scene,
+  })
+  if (t.preset && t.preset !== 'custom') params.set('p', t.preset)
+  return params.toString()
+}
+
+/** Reads a share string defensively: anything out of range or unknown is ignored, never trusted. */
+export function decodeShare(text, scenes = []) {
+  const params = new URLSearchParams(String(text).replace(/^#?motion\??/, ''))
+  const out = { tokens: {}, scene: null }
+  const d = within(params.get('d'), 80, 2000)
+  const s = within(params.get('s'), 0, 300)
+  const x = within(params.get('x'), 0, 96)
+  const b = within(params.get('b'), 0, 20)
+  if (d !== null) out.tokens.duration = d
+  if (s !== null) out.tokens.stagger = s
+  if (x !== null) out.tokens.distance = x
+  if (b !== null) out.tokens.blur = b
+  const curve = String(params.get('c') ?? '').split(',').map(Number)
+  if (curve.length === 4 && curve.every(Number.isFinite) && curve[0] >= 0 && curve[0] <= 1 && curve[2] >= 0 && curve[2] <= 1 && curve.every((n) => n >= -1 && n <= 2)) {
+    out.tokens.curve = curve
+    const match = Object.entries(EASINGS).find(([, ease]) => ease.curve.every((n, i) => n === curve[i]))
+    out.tokens.ease = match ? match[0] : 'custom'
+  }
+  const preset = params.get('p')
+  out.tokens.preset = preset && PRESETS[preset] && Object.keys(out.tokens).length >= 5 ? preset : 'custom'
+  const scene = params.get('sc')
+  if (scenes.includes(scene)) out.scene = scene
+  return Object.keys(out.tokens).length > 1 || out.scene ? out : null
+}

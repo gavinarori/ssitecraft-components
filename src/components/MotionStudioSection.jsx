@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { DEFAULT_TOKENS, EASINGS, PRESETS, bezier, motionVars, toCss, toMotion, toTailwind } from '@util/lib/motion-tokens'
+import { DEFAULT_TOKENS, EASINGS, PRESETS, bezier, decodeShare, encodeShare, motionVars, toCss, toMotion, toTailwind } from '@util/lib/motion-tokens'
 
 import { ComposeScene, GardenScene, RippleScene, TypeScene } from './MotionScenes'
 
@@ -27,6 +27,7 @@ const ICONS = {
   check: 'M5 12l5 5 9-10',
   x: 'M6 6l12 12 M18 6 6 18',
   reset: 'M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5',
+  share: 'M4 13v6h16v-6 M12 15V3 M8 7l4-4 4 4',
 }
 
 const Icon = ({ name, className = 'size-[18px]' }) => (
@@ -274,6 +275,15 @@ export default function MotionStudioSection() {
 
   // play once when the section scrolls into view, so the first thing a visitor sees is motion
   useEffect(() => {
+    // a shared link (#motion?d=900&...) restores someone's exact feel and scene
+    if (window.location.hash.startsWith('#motion?')) {
+      const shared = decodeShare(window.location.hash, SCENES.map(([key]) => key))
+      if (shared) {
+        setTokens((current) => ({ ...current, ...shared.tokens }))
+        if (shared.scene) setScene(shared.scene)
+        setTimeout(() => section.current?.scrollIntoView({ block: 'start' }), 60)
+      }
+    }
     if (window.innerWidth < 1024) setTab(null)
     const node = section.current
     if (!node || !('IntersectionObserver' in window)) return
@@ -318,6 +328,16 @@ export default function MotionStudioSection() {
     } catch {}
   }
   const [exportOpen, setExportOpen] = useState(false)
+  const [shared, setShared] = useState(false)
+  const share = async () => {
+    const link = `${window.location.origin}${window.location.pathname}#motion?${encodeShare(tokens, scene)}`
+    try {
+      await navigator.clipboard.writeText(link)
+      window.history.replaceState(null, '', link)
+      setShared(true)
+      setTimeout(() => setShared(false), 1800)
+    } catch {}
+  }
 
   return (
     <section ref={section} id="motion" aria-labelledby="motion-title" className="scroll-mt-20 bg-[#070b09] py-12 text-white [color-scheme:dark] lg:py-16">
@@ -409,6 +429,7 @@ export default function MotionStudioSection() {
                 {tokens.preset === 'custom' ? 'Custom' : PRESETS[tokens.preset].label} · {tokens.duration}ms · stagger {tokens.stagger}ms · {tokens.distance}px
               </p>
               <span className="mr-auto 2xl:hidden" />
+              <Tool icon={shared ? 'check' : 'share'} label={shared ? 'Link copied' : 'Copy share link'} active={shared} onClick={share} />
               <Tool icon="replay" label="Replay" onClick={replay} />
               <Tool icon="slow" label="Slow motion (4×)" active={slow} onClick={() => setSlow(!slow)} />
               <Tool icon="access" label="Preview reduced motion" active={reduce} onClick={() => setReduce(!reduce)} />
