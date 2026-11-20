@@ -231,3 +231,114 @@ export function ComposeScene({ run }) {
     </div>
   )
 }
+
+/* ---------- 5. Ink trail ---------- */
+
+const INK = ['#d7f26b', '#ffffff', '#7dd3fc', '#fda4af']
+
+export function TrailScene({ run }) {
+  const box = useRef(null)
+  const last = useRef(null)
+  const count = useRef(0)
+
+  const drop = useCallback((x, y) => {
+    const prev = last.current
+    if (prev && Math.hypot(x - prev.x, y - prev.y) < 16) return
+    last.current = { x, y }
+    const host = box.current
+    if (!host) return
+    while (host.querySelectorAll('.ms-ink').length > 70) host.querySelector('.ms-ink')?.remove()
+    const dot = document.createElement('span')
+    dot.className = 'ms-ink'
+    dot.setAttribute('aria-hidden', 'true')
+    dot.style.cssText = `left:${x}px;top:${y}px;background:${INK[count.current++ % INK.length]}`
+    dot.addEventListener('animationend', () => dot.remove())
+    host.append(dot)
+  }, [])
+
+  // a ghost cursor writes a loop first, so the scene is alive before anyone touches it
+  useEffect(() => {
+    if (!run || reducedMotion() || !box.current) return
+    let frame
+    let start
+    last.current = null
+    const begin = setTimeout(() => {
+      start = performance.now()
+      const tick = (now) => {
+        const t = now - start
+        const w = box.current?.offsetWidth ?? 0
+        const h = box.current?.offsetHeight ?? 0
+        if (!w || t > 2800) return
+        drop(w * (0.5 + 0.3 * Math.cos(t / 330)), h * (0.5 + 0.28 * Math.sin(t / 220)))
+        frame = requestAnimationFrame(tick)
+      }
+      frame = requestAnimationFrame(tick)
+    }, 500)
+    return () => { clearTimeout(begin); cancelAnimationFrame(frame) }
+  }, [run, drop])
+
+  const move = (event) => {
+    if (reducedMotion()) return
+    const rect = box.current.getBoundingClientRect()
+    drop(event.clientX - rect.left, event.clientY - rect.top)
+  }
+
+  return (
+    <div ref={box} onPointerMove={move} className="relative h-full min-h-[440px] cursor-none overflow-hidden touch-pan-y">
+      <p className="pointer-events-none absolute inset-0 grid place-items-center text-center">
+        <span className="at-serif text-[clamp(28px,4vw,52px)] leading-tight text-white/90">Draw with your cursor.<br /><em className="text-[var(--at-lime)]">Longer duration, longer ink.</em></span>
+      </p>
+    </div>
+  )
+}
+
+/* ---------- 6. Depth ---------- */
+
+export function DepthScene({ run }) {
+  const box = useRef(null)
+  const auto = useRef(false)
+  const point = (x, y) => {
+    box.current?.style.setProperty('--px', x.toFixed(3))
+    box.current?.style.setProperty('--py', y.toFixed(3))
+  }
+
+  useEffect(() => {
+    if (!run || reducedMotion()) return
+    let frame
+    let start
+    auto.current = true
+    const begin = setTimeout(() => {
+      start = performance.now()
+      const tick = (now) => {
+        const t = now - start
+        if (!auto.current) return
+        if (t > 3000) return point(0, 0)
+        point(Math.sin(t / 520) * 0.8, Math.cos(t / 690) * 0.6)
+        frame = requestAnimationFrame(tick)
+      }
+      frame = requestAnimationFrame(tick)
+    }, 900)
+    return () => { auto.current = false; clearTimeout(begin); cancelAnimationFrame(frame) }
+  }, [run])
+
+  const move = (event) => {
+    auto.current = false
+    const rect = box.current.getBoundingClientRect()
+    point(((event.clientX - rect.left) / rect.width - 0.5) * 2, ((event.clientY - rect.top) / rect.height - 0.5) * 2)
+  }
+
+  return (
+    <div ref={box} onPointerMove={move} onPointerLeave={() => point(0, 0)} className="ms-depth relative grid h-full min-h-[440px] place-items-center overflow-hidden [perspective:1100px]">
+      <div key={run} className="ms-layer absolute left-[10%] top-[16%] size-56 rounded-full bg-[radial-gradient(circle,#d7f26b66,transparent_70%)] blur-xl" style={{ '--z': -1.6 }} />
+      <div key={`b${run}`} className="ms-layer absolute bottom-[8%] right-[8%] size-72 rounded-full bg-[radial-gradient(circle,#7dd3fc55,transparent_70%)] blur-xl" style={{ '--z': -1 }} />
+      <div className="ms-layer absolute left-[18%] top-[58%] size-24 rounded-full border-2 border-white/40" style={{ '--z': 0.8 }} />
+      <div className="ms-layer absolute right-[20%] top-[18%] size-8 rounded-full bg-[#fda4af]" style={{ '--z': 1.8 }} />
+      <div className="ms-card relative w-[min(86%,460px)] rounded-3xl bg-white/[0.07] p-8 ring-1 ring-white/20 backdrop-blur-xl">
+        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--at-lime)]">Depth</p>
+        <p className="at-serif mt-3 text-[clamp(28px,3.6vw,44px)] leading-tight text-white">Layers that <em>lean</em> toward you.</p>
+        <p className="mt-3 text-sm leading-relaxed text-white/60">Distance sets how far each layer travels. Duration sets how lazily it follows.</p>
+        <span className="ms-layer absolute -right-5 -top-5 rounded-full bg-[var(--at-lime)] px-3 py-1.5 text-xs font-semibold text-[var(--at-ink)] shadow-xl" style={{ '--z': 2.4 }}>New</span>
+      </div>
+    </div>
+  )
+}

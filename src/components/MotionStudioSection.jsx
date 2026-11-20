@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { sceneCode } from '@util/lib/motion-scene-code'
 import { DEFAULT_TOKENS, EASINGS, PRESETS, bezier, decodeShare, encodeShare, motionVars, toCss, toMotion, toTailwind } from '@util/lib/motion-tokens'
 
-import { ComposeScene, GardenScene, RippleScene, TypeScene } from './MotionScenes'
+import MicroScene from './MotionMicro'
+import { ComposeScene, DepthScene, GardenScene, RippleScene, TrailScene, TypeScene } from './MotionScenes'
 
 import '@style/atelier.css'
 import '@style/motion-studio.css'
@@ -256,7 +258,7 @@ function Toast({ run }) {
 
 /* ---------- the section ---------- */
 
-const SCENES = [['gallery', 'Gallery'], ['type', 'Kinetic type'], ['garden', 'Pointer garden'], ['ripples', 'Ripples'], ['compose', 'Compose']]
+const SCENES = [['gallery', 'Gallery'], ['type', 'Kinetic type'], ['garden', 'Pointer garden'], ['ripples', 'Ripples'], ['trail', 'Ink trail'], ['depth', 'Depth'], ['micro', 'Micro'], ['compose', 'Compose']]
 const TABS = [['presets', 'Presets'], ['curve', 'Easing curve'], ['timing', 'Timing'], ['export', 'Export']]
 
 export default function MotionStudioSection() {
@@ -310,7 +312,9 @@ export default function MotionStudioSection() {
 
   const live = useMemo(() => (slow ? { ...tokens, duration: tokens.duration * 4, stagger: tokens.stagger * 4 } : tokens), [tokens, slow])
   const vars = useMemo(() => motionVars(live), [live])
-  const code = exportTab === 'tailwind' ? toTailwind(tokens) : exportTab === 'motion' ? toMotion(tokens) : toCss(tokens)
+  const sceneSource = sceneCode(scene, tokens)
+  const activeExport = exportTab === 'scene' && !sceneSource ? 'css' : exportTab
+  const code = activeExport === 'scene' ? sceneSource : activeExport === 'tailwind' ? toTailwind(tokens) : activeExport === 'motion' ? toMotion(tokens) : toCss(tokens)
 
   const choosePreset = (id) => {
     const preset = PRESETS[id]
@@ -453,13 +457,16 @@ export default function MotionStudioSection() {
               {scene === 'type' && <TypeScene run={run} />}
               {scene === 'garden' && <GardenScene run={run} />}
               {scene === 'ripples' && <RippleScene run={run} />}
+              {scene === 'trail' && <TrailScene run={run} />}
+              {scene === 'depth' && <DepthScene run={run} />}
+              {scene === 'micro' && <MicroScene />}
               {scene === 'compose' && <ComposeScene run={run} />}
 
               {exportOpen && (
                 <section aria-label="Export motion tokens" className="absolute inset-x-3 bottom-3 z-30 flex max-h-[70%] flex-col overflow-hidden rounded-2xl bg-[#070b09]/95 ring-1 ring-white/15 backdrop-blur-xl">
                   <div className="flex flex-wrap items-center gap-1.5 border-b border-white/10 px-3 py-2">
-                    {[['css', 'CSS'], ['tailwind', 'Tailwind v3'], ['motion', 'Motion (React)']].map(([key, label]) => (
-                      <button key={key} type="button" aria-pressed={exportTab === key} onClick={() => setExportTab(key)} className={`rounded-md px-2.5 py-1.5 font-mono text-xs ${FOCUS} ${exportTab === key ? 'bg-white/15 text-white' : 'text-white/50 hover:text-white'}`}>{label}</button>
+                    {[['css', 'CSS'], ['tailwind', 'Tailwind v3'], ['motion', 'Motion (React)'], ...(sceneSource ? [['scene', 'This scene']] : [])].map(([key, label]) => (
+                      <button key={key} type="button" aria-pressed={activeExport === key} onClick={() => setExportTab(key)} className={`rounded-md px-2.5 py-1.5 font-mono text-xs ${FOCUS} ${activeExport === key ? 'bg-white/15 text-white' : 'text-white/50 hover:text-white'}`}>{label}</button>
                     ))}
                     <div className="ml-auto flex items-center gap-1">
                       <Tool icon={copied ? 'check' : 'copy'} label={copied ? 'Copied' : 'Copy'} onClick={copy} active={copied} />
