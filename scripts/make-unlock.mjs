@@ -40,4 +40,7 @@ const site = (process.env.SITE_URL || 'https://ssitecraft-components.vercel.app'
 
 console.log(`\nGrant id: ${payload.i}   (add to UNLOCK_REVOKED to cancel it)`)
 console.log(`Covers:   ${pack} / ${component === '*' ? 'every component' : `component ${component}`}${days > 0 ? `, ${days} days` : ', no expiry'}\n`)
-console.log(`${site}/api/pro-unlock?t=${token}\n`)
+console.log(`Unlock link (browser):\n${site}/api/pro-unlock?t=${token}\n`)
+console.log(`Registry key (CLI and AI tools):\nsck_${token}\n`)
+console.log('Buyer setup: add the key to their environment as SITECRAFT_KEY, then in components.json:')
+console.log(`  "registries": { "@sitecraft": { "url": "${site}/r/{name}.json", "headers": { "Authorization": "Bearer \${SITECRAFT_KEY}" } } }\n`)
