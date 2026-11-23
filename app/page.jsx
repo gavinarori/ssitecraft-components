@@ -10,6 +10,7 @@ import { Compare, FeatureCards, Manifesto, PhotoCta, Services } from '@component
 import TemplatesSection from '@component/TemplatesSection'
 import MotionStudioSection from '@component/MotionStudioSection'
 import ThemeStudioSection from '@component/ThemeStudioSection'
+import MotionLoopsSection from '@component/MotionLoopsSection'
 
 export default async function Page() {
   const [categories, templates] = await Promise.all([getAllCategories(), getAllTemplates()])
@@ -67,6 +68,7 @@ export default async function Page() {
       </div>
       
       <ThemeStudioSection />
+      <MotionLoopsSection />
       <MotionStudioSection />
 
        <TemplatesSection />
