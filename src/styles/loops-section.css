@@ -1,0 +1,8 @@
+/* Loops section: action row on each card (shown on hover or focus, always visible on touch screens) */
+.lp-actions { position: absolute; inset: auto 8px 8px 8px; display: flex; justify-content: flex-end; gap: 6px; opacity: 0; transform: translateY(4px); transition: opacity .25s ease, transform .25s ease; }
+.lp-card:hover .lp-actions, .lp-card:focus-within .lp-actions { opacity: 1; transform: none; }
+.lp-actions button { padding: 6px 10px; border-radius: 9px; font: 600 11px/1 ui-sans-serif, system-ui; color: var(--foreground); background: color-mix(in oklab, var(--foreground) 14%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 18%, transparent); cursor: pointer; backdrop-filter: blur(6px); }
+.lp-actions button:hover { background: var(--primary); color: var(--primary-foreground, var(--card)); }
+.lp-card:hover .lp-label, .lp-card:focus-within .lp-label { opacity: 0; }
+.lp-label { transition: opacity .2s ease; }
+@media (hover: none) { .lp-actions { opacity: 1; transform: none; } .lp-label { display: none; } }
