@@ -40,20 +40,20 @@ export default function HeroBanner({ title, subtitle, children, stats, chips = [
         <div aria-hidden="true" className="lf-grain absolute inset-0 -z-10 opacity-[0.07] mix-blend-overlay" style={{ backgroundImage: "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>\")" }} />
 
         <div className="flex flex-1 flex-col items-center justify-center px-4 pb-24 pt-32 text-center">
-          <h1 className="lf-display lf-rise max-w-5xl text-balance text-[2.75rem] font-medium leading-[1.05] tracking-[-0.02em] text-white sm:text-6xl lg:text-[4.3rem]">
-            Build something worth shipping<span className="text-[var(--lf-lime)]">.</span>
+          <h1 className="lf-display lf-rise max-w-5xl text-balance text-[2.75rem] font-medium leading-[1.2] tracking-[-0.02em] text-white sm:text-6xl lg:text-[4.3rem]">
+            <mark className="bg-[var(--lf-lime)] text-[var(--lf-forest,#0b1a13)] [box-decoration-break:clone] [-webkit-box-decoration-break:clone] px-3 py-0.5 sm:px-4">Build something worth shipping.</mark>
           </h1>
 
-          <p className="lf-rise mt-5 max-w-xl text-pretty text-[19px] leading-[1.4] tracking-[-0.02em] text-[rgb(255_255_255/0.9)]" style={{ '--d': '0.1s' }}>
-            Free Tailwind CSS components, premium packs and complete website templates. Preview them live, then take the code.
+          <p className="lf-rise mt-5 max-w-xl text-pretty text-[19px] leading-[1.45] tracking-[-0.02em] text-[rgb(255_255_255/0.9)]" style={{ '--d': '0.1s' }}>
+            <mark className="bg-[var(--lf-lime)] text-[var(--lf-forest,#0b1a13)] [box-decoration-break:clone] [-webkit-box-decoration-break:clone] px-1.5 py-px">Free Tailwind CSS components, premium packs and complete website templates. Preview them live, then take the code.</mark>
           </p>
 
-          <div className="lf-rise mt-10 w-full" style={{ '--d': '0.2s' }}>
+          <div className="lf-rise relative z-30 mt-10 w-full" style={{ '--d': '0.2s' }}>
             <HeroSearch />
           </div>
 
           {chips.length ? (
-            <ul className="lf-rise mt-5 flex flex-wrap justify-center gap-2" style={{ '--d': '0.3s' }}>
+            <ul className="lf-rise relative z-0 mt-5 flex flex-wrap justify-center gap-2" style={{ '--d': '0.3s' }}>
               {chips.map(({ label, href }) => (
                 <li key={label}>
                   <Link href={href} className="lf-focus lf-glass inline-flex items-center rounded-full px-4 py-2 text-sm font-medium text-white ring-1 ring-white/25 transition hover:bg-white/20">
