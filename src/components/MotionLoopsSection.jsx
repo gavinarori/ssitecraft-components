@@ -57,7 +57,7 @@ Requirements:
 export default function MotionLoopsSection() {
   const themes = useMemo(() => listThemes(), [])
   const [themeId, setThemeId] = useState(themes.find((t) => t.id === 'sitecraft')?.id ?? themes[0].id)
-  const [mode, setMode] = useState('dark')
+  const [mode, setMode] = useState('light')
   const [bounce, setBounce] = useState(0.55)
   const [speed, setSpeed] = useState(900)
   const [accent, setAccent] = useState('')

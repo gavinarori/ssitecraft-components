@@ -11,6 +11,7 @@ import TemplatesSection from '@component/TemplatesSection'
 import MotionStudioSection from '@component/MotionStudioSection'
 import ThemeStudioSection from '@component/ThemeStudioSection'
 import MotionLoopsSection from '@component/MotionLoopsSection'
+import MotionDesktopSection from '@component/MotionDesktopSection'
 
 export default async function Page() {
   const [categories, templates] = await Promise.all([getAllCategories(), getAllTemplates()])
@@ -70,6 +71,7 @@ export default async function Page() {
       <ThemeStudioSection />
       <MotionLoopsSection />
       <MotionStudioSection />
+      <MotionDesktopSection />
 
        <TemplatesSection />
 

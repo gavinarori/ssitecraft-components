@@ -1,0 +1,18 @@
+/* Desktop section: each card is a live stage with a caption row (the demo area keeps the pointer to itself) */
+.dk-card { margin: 0; border-radius: calc(var(--radius, .75rem) * 1.7); overflow: hidden; background: var(--card); color: var(--foreground); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 14%, transparent), 0 30px 60px -34px rgb(0 0 0 / .7); }
+.dk-stagewall { container-type: inline-size; width: 100%; max-width: 100%; box-sizing: border-box; aspect-ratio: 16 / 10; min-height: 300px; }
+.dk-cap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px 13px; background: var(--card); box-shadow: 0 -1px 0 color-mix(in oklab, var(--foreground) 10%, transparent); }
+.dk-cap-title { margin: 0; font: 600 13px/1.2 ui-sans-serif, system-ui; }
+.dk-cap-title b { margin-right: 6px; font: 600 10px ui-monospace, monospace; color: var(--primary); }
+.dk-cap-blurb { margin: 3px 0 0; font-size: 12px; line-height: 1.35; color: color-mix(in oklab, var(--foreground) 60%, transparent); }
+.dk-cap-actions { display: flex; flex: none; gap: 6px; }
+.dk-cap-actions button { padding: 7px 11px; border-radius: 9px; font: 600 11.5px/1 ui-sans-serif, system-ui; color: var(--foreground); background: color-mix(in oklab, var(--foreground) 10%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 16%, transparent); cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+.dk-cap-actions button:hover { background: var(--primary); color: var(--primary-foreground, var(--card)); }
+@media (max-width: 480px) { .dk-cap { flex-direction: column; align-items: stretch; } .dk-cap-actions { justify-content: flex-end; } }
+/* narrow stages (phones): shrink the dock and give the window demos more room */
+@container (max-width: 460px) {
+  .dk-stagewall .dk-dock { --d: 34px; gap: 4px; padding: 6px 8px; }
+  .dk-stagewall .dk-twin { width: 86%; height: 64%; }
+  .dk-stagewall .dk-twin[data-full] { width: 96%; height: 94%; }
+  .dk-stagewall .dk-twin[data-small] { width: 52%; height: 38%; }
+}
