@@ -9,13 +9,15 @@ const SCOPES = [
   { id: 'template', label: 'Websites', placeholder: 'Agency, cabins, portfolio' },
 ]
 
-// The pill toggle narrows what the search looks through, like the audience switch on the reference design
+// The pill toggle narrows what the search looks through, like the audience switch on the reference design.
+// "relative z-30" keeps the results dropdown above the chips below it (the chips animate in with a
+// transform, which gives them their own stacking layer that would otherwise paint over the dropdown).
 export default function HeroSearch() {
   const [scope, setScope] = useState('component')
   const active = SCOPES.find((item) => item.id === scope)
 
   return (
-    <div className="mx-auto w-full max-w-[540px]">
+    <div className="relative z-30 mx-auto w-full max-w-[540px]">
       <div role="group" aria-label="Search in" className="mx-auto mb-3 flex w-fit gap-0.5 rounded-xl bg-black/30 p-1 backdrop-blur-md ring-1 ring-white/15">
         {SCOPES.map((item) => {
           const on = item.id === scope
@@ -35,7 +37,7 @@ export default function HeroSearch() {
         })}
       </div>
 
-      <div className="rounded-[14px] p-1 ring-1 ring-white/25">
+      <div className="relative rounded-[14px] p-1 ring-1 ring-white/25">
         <HeaderSearch variant="hero" scope={scope} placeholder={active.placeholder} className="w-full" />
       </div>
     </div>
