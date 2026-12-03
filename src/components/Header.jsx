@@ -12,6 +12,7 @@ import HeaderSearch from '@component/HeaderSearch'
 
 const menuLinks = [
   { title: 'Templates', href: '/templates' },
+  { title: 'Work', href: '/work' },
   { title: 'Colors & generator', href: '/colors' },
 ]
 
