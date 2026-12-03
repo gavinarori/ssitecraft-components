@@ -14,7 +14,7 @@ function Systems() {
   const [i, setI] = useState(0)
   const palette = PALETTES[i]
   return (
-    <button type="button" onClick={() => setI((i + 1) % PALETTES.length)} className="wk-card sc-focus" style={{ '--img': "url('/images/offer-systems.jpg')", '--fb': 'linear-gradient(150deg,#2f9e5b,#0f3d2a)' }} aria-label="Design and motion systems. Click to remix the palette.">
+    <button type="button" onClick={() => setI((i + 1) % PALETTES.length)} className="wk-card sc-focus" style={{ '--img': "url('https://images.unsplash.com/photo-1532619675605-1ede6c2ed2b0?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D')", '--fb': 'linear-gradient(150deg,#2f9e5b,#0f3d2a)' }} aria-label="Design and motion systems. Click to remix the palette.">
       <div className="wk-art">
         <div className="wk-swatches" aria-hidden="true">
           {palette.map((color, k) => (
@@ -32,7 +32,7 @@ function Systems() {
 
 function Websites() {
   return (
-    <a href="/templates" className="wk-card sc-focus" style={{ '--img': "url('/images/offer-websites.jpg')", '--fb': 'linear-gradient(150deg,#7fc59a,#1d5236)' }} aria-label="Websites. See the templates.">
+    <a href="/templates" className="wk-card sc-focus" style={{ '--img': "url('/templates/estate/1.png')", '--fb': 'linear-gradient(150deg,#7fc59a,#1d5236)' }} aria-label="Websites. See the templates.">
       <div className="wk-art">
         <div className="wk-browser" aria-hidden="true">
           <div className="wk-browser-bar"><i /><i /><i /></div>
@@ -71,7 +71,7 @@ function Product() {
   const A = [40, 70, 55, 90, 60]
   const B = [95, 60, 110, 45, 120]
   return (
-    <div className="wk-card" style={{ cursor: 'default', '--img': "url('/images/offer-product.jpg')", '--fb': 'linear-gradient(150deg,#12281c,#2f6a49)' }}>
+    <div className="wk-card" style={{ cursor: 'default', '--img': "url('https://images.unsplash.com/photo-1573867607590-361ea324975e?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D')", '--fb': 'linear-gradient(150deg,#12281c,#2f6a49)' }}>
       <div className="wk-art">
         <div className="wk-dash" data-on={on} aria-hidden="false">
           <button
